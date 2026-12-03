@@ -151,11 +151,11 @@
 // 28. Inserta cinco productos adicionales en una única operación.
 
 //db.productos_practica.insertMany([
- // { codigo: 'P101', nombre: 'Webcam', categoriaId: 'CAT01', precio: 40, coste: 25, stock: 10, etiquetas: ['oficina'] },
-  //{ codigo: 'P102', nombre: 'Micrófono', categoriaId: 'CAT02', precio: 55, coste: 35, stock: 7, etiquetas: ['audio', 'gaming'] },
-  //{ codigo: 'P103', nombre: 'Cargador móvil', categoriaId: 'CAT03', precio: 15, coste: 6, stock: 60, etiquetas: ['accesorio'] },
-  //{ codigo: 'P104', nombre: 'Alfombrilla', categoriaId: 'CAT01', precio: 10, coste: 4, stock: 0, etiquetas: ['gaming'] },
-  //{ codigo: 'P105', nombre: 'Soporte monitor', categoriaId: 'CAT01', precio: 30, coste: 18, stock: 0, etiquetas: ['oficina'] }
+// { codigo: 'P101', nombre: 'Webcam', categoriaId: 'CAT01', precio: 40, coste: 25, stock: 10, etiquetas: ['oficina'] },
+//{ codigo: 'P102', nombre: 'Micrófono', categoriaId: 'CAT02', precio: 55, coste: 35, stock: 7, etiquetas: ['audio', 'gaming'] },
+//{ codigo: 'P103', nombre: 'Cargador móvil', categoriaId: 'CAT03', precio: 15, coste: 6, stock: 60, etiquetas: ['accesorio'] },
+//{ codigo: 'P104', nombre: 'Alfombrilla', categoriaId: 'CAT01', precio: 10, coste: 4, stock: 0, etiquetas: ['gaming'] },
+//{ codigo: 'P105', nombre: 'Soporte monitor', categoriaId: 'CAT01', precio: 30, coste: 18, stock: 0, etiquetas: ['oficina'] }
 //])
 
 // 29. Cambia el precio de uno de los productos insertados.
@@ -248,27 +248,93 @@
 // 53. Calcula el número de productos, el precio medio
 // y el stock total de cada categoría.
 
+//db.productos.aggregate([{$group: {_id: "$categoriaId", total: { $sum: 1 }, preciomedio: {$avg: "$precio"},stocktotal: { $sum: "$stock"} }}])
+
 // 54. Obtén el precio máximo y mínimo de cada categoría.
+
+//db.productos.aggregate([{$group: {_id: "$categoriaId", preciomaximo: {$max: "$precio"},preciominimo: {$min: "$precio"}}}])
 
 // 55. Calcula el margen de beneficio de cada producto
 // (precio - coste).
 
+/*db.productos.aggregate([
+  {
+    $project: {
+      _id: 0,
+      nombre: 1,
+      precio: 1,
+      coste: 1,
+      margen: { $subtract: ["$precio", "$coste"] }
+    }
+  }
+])
+  */
+
 // 56. Calcula el valor total del inventario por categoría
 // (precio × stock).
+
+/* db.productos.aggregate([
+  {
+    $group: {
+      _id: "$categoriaId",
+      valorInventario: { $sum: { $multiply: ["$precio", "$stock"] } }
+    }
+  },
+  { $sort: { valorInventario: -1 } }
+])
 
 // 57. Ordena las categorías según su precio medio,
 // de mayor a menor.
 
+db.productos.aggregate([{
+$group: {
+_id: "$categoriaId",
+preciomedio: {{$avg: "$precio"}}
+{
+},
+{$sort: {preciomedio: -1}}
+}
+}])
+
 // 58. Obtén una lista de los nombres de los productos
 // agrupados por categoría.
 
+db.productos.aggregate([
+  {
+    $group: {
+      _id: "$categoriaId",
+      preciomedio: { $avg: "$precio" }
+    }
+  },
+  { $sort: { preciomedio: -1 } }
+])
+
 // 59. Descubre qué etiquetas son las más utilizadas.
+
+db.productos.aggregate([
+  { $unwind: "$etiquetas" },
+  {
+    $group: {
+      _id: "$etiquetas",
+      veces: { $sum: 1 }
+    }
+  },
+  { $sort: { veces: -1 } }
+])
 
 // 60. Genera un informe que incluya, en una única consulta:
 // - El número total de productos.
 // - Las estadísticas de productos por categoría.
 // - La cantidad de productos en los intervalos de precio:
 //   0-50 €, 50-200 € y 200 € o más.
+
+db.productos.aggregate([
+{
+$group: {
+_id: "null"},
+total: { $sum: 1 },
+}
+])
 
 // BLOQUE 8. RELACIONES ENTRE COLECCIONES
 // ============================================================
